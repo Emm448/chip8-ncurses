@@ -14,23 +14,22 @@ uint16_t chip8_stack_pop(chip8_t *chip8){
 	return chip8->stack[--chip8->sp];
 }
 
-void chip8_mem_zeroing(chip8_t *chip8){
-	memset(chip8->mem, 0, sizeof chip8->mem);
-}
-
-void chip8_fb_zeroing(chip8_t *chip8){
-	memset(chip8->fb, 0, sizeof chip8->fb);
-}
-
 void chip8_load_font(chip8_t *chip8){
 	memcpy(&chip8->mem[FONT_ADDR], chip8_font, sizeof chip8_font);
 }
 
+uint8_t chip8_any_key_pressed(chip8_t *chip8){
+    int i;
+    for(i = 0; i < KEYS_NUM; i++){
+        if(chip8->key[i]) return i;
+    }
+    return 17;
+}
+
 void chip8_init(chip8_t *chip8){
-	chip8_mem_zeroing(chip8);
-	chip8_fb_zeroing(chip8);
+	memset(chip8, 0, sizeof *chip8);
 	chip8_load_font(chip8);
-	chip8->pc = 0x200;
+	chip8->pc = ROM_ADDR;
 }
 
 /*
@@ -153,7 +152,7 @@ void chip8_step(chip8_t *chip8){
 			chip8->v[x] = chip8->v[y] >> 1;
 			chip8->v[0xF] = flag;
 		break;
-		//8XY7: SUB, VX is set to the value of VX - VY, VY is not affected
+		//8XY7: SUB, VX is set to the value of VY - VX, VY is not affected
 		case 0x07:
 			flag = chip8->v[y] >= chip8->v[x];
 			chip8->v[x] = chip8->v[y] - chip8->v[x];
@@ -202,6 +201,69 @@ void chip8_step(chip8_t *chip8){
 		}
 	break;
 	}
+    case 0xE000:
+        switch(nn){
+            //EX9E skips if the key corresponding to the value in VX is pressed 
+            case 0x9E:
+                if(chip8->key[chip8->v[x]]) chip8->pc += 2; 
+            break;
+            //EXA1 skips if the key corresponding to the value in VX is not pressed
+            case 0xA1:
+                if(!chip8->key[chip8->v[x]]) chip8->pc += 2;
+            break;
+        }
+    break;
+    case 0xF000:
+        switch(nn){
+            //FX07 sets VX to the current value of delay timer
+            case 0x07:
+                chip8->v[x] = chip8->delayTimer;
+            break;
+            //FX15 sets the delay timer to the value in VX
+            case 0x15:
+                chip8->delayTimer = chip8->v[x];
+            break;
+            //FX18 sets the sound timer to the value in VX
+            case 0x18:
+                chip8->soundTimer = chip8->v[x];
+            break;
+            //FX1E add the value in VX to I
+            case 0x1E:
+                chip8->i += chip8->v[x];
+            break;
+            //FX0A the instruction loops if no key is pressed, if any is pressed thehex valute of the key goes into VX
+            case 0x0A:
+                flag = chip8_any_key_pressed(chip8);     
+                if(flag == 0x11)
+                    chip8->pc -= 2;
+                else
+                    chip8->v[x] = flag; 
+                
+            break;
+            //FX29 the index I is set to the address of the hexadeciaml character in VX (we use the last nible 0x0F)
+            case 0x29:
+                chip8->i = FONT_ADDR + (chip8->v[x] & 0x0F) * 5; //rows are large 5byte 
+            break;
+            //FX33 takes the number in VX and converts it to decimal digits, storing them in memory at address I
+            //e.g. VX=156 then I[0] = 1 ; I[1] = 5 ; I[2] = 6
+            case 0x33:
+				chip8->mem[chip8->i] = chip8->v[x] / 100;
+				chip8->mem[chip8->i + 1] = (chip8->v[x] / 10) % 10;
+				chip8->mem[chip8->i + 2] = chip8->v[x] % 10;
+            break;
+			//FX55 stores V0..VX (VX included) in memory, starting at address I
+			case 0x55:
+				for (int r = 0; r <= x; r++)
+					chip8->mem[(chip8->i + r) & 0xFFF] = chip8->v[r];
+				chip8->i += x + 1;	//CHIP8 classic behavior
+			break;
+			//FX65 loads V0..VX (VX included) from memory, starting at address I
+			case 0x65:
+				for (int r = 0; r <= x; r++)
+					chip8->v[r] = chip8->mem[(chip8->i + r) & 0xFFF];
+				chip8->i += x + 1;	//CHIP8 classic behavior
+			break;
+        }
 	}
 }
 

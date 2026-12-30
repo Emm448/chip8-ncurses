@@ -1,5 +1,5 @@
 #include "gfx.h"
-#include <ncurses/ncurses.h>
+#include <ncurses.h>
 
 void gfx_init(){
 	initscr();

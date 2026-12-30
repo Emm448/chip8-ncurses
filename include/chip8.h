@@ -7,6 +7,7 @@
 #define REG_NUMBER	16
 #define FONT_ADDR 	0x0
 #define ROM_ADDR	0x200
+#define KEYS_NUM    16
 
 #include <stdint.h>
 
@@ -20,6 +21,7 @@ struct chip8_t{
 	uint16_t stack[STACK_SIZE];			//Stack's entries are 16 bit
 	uint16_t pc;						//Program counter -> points to current instruction in memory
 	uint16_t i;							//16 bit Index register -> points location in memory
+    uint8_t key[KEYS_NUM];              //boolean values to track keypress 0 - F
 };
 
 typedef struct chip8_t chip8_t;
