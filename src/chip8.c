@@ -267,6 +267,8 @@ void chip8_step(chip8_t *chip8){
 	}
 }
 
-void chip8_exit(){
-	return;
+void chip8_decrement_timers(chip8_t *chip8){
+    if(chip8->delayTimer > 0) chip8->delayTimer--;
+    if(chip8->soundTimer > 0) chip8->soundTimer--;
 }
+

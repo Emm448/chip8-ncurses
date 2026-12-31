@@ -5,6 +5,7 @@
 
 void gfx_init();
 void gfx_render(const uint8_t fb[32][64]);
+void gfx_sleep(const uint8_t ms);
 void gfx_exit();
 
 #endif

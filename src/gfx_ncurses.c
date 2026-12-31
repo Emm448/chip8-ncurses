@@ -19,6 +19,10 @@ void gfx_render(const uint8_t fb[32][64]){
 	refresh();
 }
 
+void gfx_sleep(uint8_t ms){
+    napms(ms);
+}
+
 void gfx_exit(){
 	endwin();
 }

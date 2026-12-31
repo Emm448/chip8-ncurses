@@ -28,8 +28,8 @@ typedef struct chip8_t chip8_t;
 
 void chip8_init(chip8_t *chip8);
 void chip8_step(chip8_t *chip8);
-void chip8_exit();
-uint8_t chip8_load(chip8_t *chip8_t, const char* path);
+void chip8_decrement_timers(chip8_t *chip8);
+uint8_t chip8_load(chip8_t *chip8, const char* path);
 
 //font is 5x4 pixel
 static const uint8_t chip8_font[80] = {
