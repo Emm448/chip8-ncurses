@@ -6,14 +6,6 @@
 #define LOGO_Y     34
 #define FRAME_COLS 132
 
-void gfx_init(){
-	initscr();
-	cbreak();
-	noecho();
-	curs_set(0);
-	nodelay(stdscr, TRUE);
-}
-
 void gfx_draw_logo(){
 	static const char *logo[LOGO_ROWS] = {
 		" _         _      _     _          ",
@@ -48,10 +40,19 @@ void gfx_draw_frame(){
 	}
 }
 
-#define PERSIST_FRAMES 2
-void gfx_render(const uint8_t fb[32][64]){
+void gfx_init(){
+	initscr();
+	cbreak();
+	noecho();
+	curs_set(0);
+	nodelay(stdscr, TRUE);
 	gfx_draw_frame();
 	gfx_draw_logo();
+}
+
+
+#define PERSIST_FRAMES 2
+void gfx_render(const uint8_t fb[32][64]){
 	static uint8_t glow[32][64];
 	int x,y;
 	for (y = 0; y < 32; y++) {
@@ -87,7 +88,8 @@ void gfx_sleep(const uint8_t ms){
 */
 
 #define HOLD_FRAMES 7
-void gfx_keypress(uint8_t *keys){
+#define KEY_ESC 	27
+uint8_t gfx_keypress(uint8_t *keys){
 	static const char keymap[] = "x123qweasdzc4rfv";
 	static uint8_t hold[16];
 	int ch, k;
@@ -95,6 +97,7 @@ void gfx_keypress(uint8_t *keys){
 		if(hold[k] > 0) hold[k]--;
 
 	while((ch = getch()) != ERR){
+		if(ch == KEY_ESC) return 0;
 		if(ch <= 0 || ch > 127) continue;
 		const char *pos = strchr(keymap, ch);
 		if(pos != NULL)
@@ -103,6 +106,8 @@ void gfx_keypress(uint8_t *keys){
 
 	for(k = 0; k < 16; k++)
 		keys[k] = hold[k] > 0;
+
+	return 1;
 }
 
 void gfx_beep(uint8_t soundTimer){

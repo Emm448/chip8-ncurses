@@ -13,7 +13,7 @@
 
 struct chip8_t{
 	uint8_t mem[MEM_SIZE];				//Memory
-	uint8_t fb[SCREEN_ROW][SCREEN_COL];	//Screen framebuffer 34x62
+	uint8_t fb[SCREEN_ROW][SCREEN_COL];	//Screen framebuffer 32x64
 	uint8_t v[REG_NUMBER];				//8 bit general purpose registers V0 to VF, VF is used as flag register
 	uint8_t soundTimer;					//8 bit
 	uint8_t delayTimer;					//8 bit

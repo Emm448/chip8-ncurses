@@ -4,7 +4,6 @@
 #define CPU_SPEED	600
 #define RENDER_HZ	60
 
-#include <stdio.h>
 int main(int argc, char *argv[]){
 	chip8_t chip8;
 	chip8_init(&chip8);
@@ -12,9 +11,10 @@ int main(int argc, char *argv[]){
 	
 	gfx_init();
 
-	while(1){
+	uint8_t run = 1;
+	while(run){
 		//Keypad
-		gfx_keypress(chip8.key);
+		run = gfx_keypress(chip8.key);
 
 		//CPU ~10 instruction per second
 		int i;
@@ -33,6 +33,8 @@ int main(int argc, char *argv[]){
 		//We need 60 frame per second 1/60 ~17ms
 		gfx_sleep(17);
 	}
-	
+
+	gfx_exit();
+
 	return 0;
 }
