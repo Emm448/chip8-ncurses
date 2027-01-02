@@ -24,8 +24,6 @@ int main(int argc, char *argv[]){
 		fprintf(stderr, "%s: %s\n", argv[1], msg[err]);
 		return 1;
 	}
-
-	chip8_load(&chip8, argv[1]);  
 	
 	gfx_init();
 

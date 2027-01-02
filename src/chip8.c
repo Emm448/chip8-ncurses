@@ -205,11 +205,11 @@ void chip8_step(chip8_t *chip8){
 		switch(nn){
 			//EX9E skips if the key corresponding to the value in VX is pressed 
 			case 0x9E:
-				if(chip8->key[chip8->v[x]] & 0x0F) chip8->pc += 2; 
+				if(chip8->key[chip8->v[x] & 0x0F]) chip8->pc += 2; 
 			break;
 			//EXA1 skips if the key corresponding to the value in VX is not pressed
 			case 0xA1:
-				if(!chip8->key[chip8->v[x]] & 0x0F) chip8->pc += 2;
+				if(!chip8->key[chip8->v[x] & 0x0F]) chip8->pc += 2;
 			break;
 		}
 	break;
