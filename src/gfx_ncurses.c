@@ -46,6 +46,8 @@ void gfx_init(){
 	noecho();
 	curs_set(0);
 	nodelay(stdscr, TRUE);
+	keypad(stdscr, TRUE);
+	set_escdelay(25);
 	gfx_draw_frame();
 	gfx_draw_logo();
 }
